@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongonavigator-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-backups:/backups
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Single-image build of the explorer. Opt-in via the `app` profile so the
+  # default `docker compose up` still brings up Mongo only (the daily dev
+  # workflow uses `npm run dev` on the host).
+  #   Bring everything up:   docker compose --profile app up -d --build
+  #   Stop just the app:     docker compose --profile app down
+  mongonavigator:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mongonavigator:latest
+    container_name: mongonavigator-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    # From inside this container, the bundled Mongo is reachable at the
+    # service hostname `mongo`. The connection form should use
+    # mongodb://mongo:27017 when connecting from the app to the bundled DB.
+
+volumes:
+  mongo_data:

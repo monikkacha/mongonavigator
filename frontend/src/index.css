@@ -1,129 +1,210 @@
-@font-face {
-  font-family: Roboto;
-  src: url("frontend/src/assets/fonts/FiraCode-Light.ttf");
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@import "tailwindcss";
-@import "tw-animate-css";
+/*
+ * mongolens design tokens.
+ *
+ * The palette is anchored on three brand tokens supplied by the user:
+ *   --jet-black: hsl(196 93% 12%)  →  deep cyan-leaning dark
+ *   --teal:      hsl(190 64% 34%)  →  primary brand accent
+ *   --pale-sky:  hsl(210 78% 86%)  →  light foreground / brand foreground
+ *
+ * From those we derive a 9-step neutral surface scale for each theme. Dark is
+ * the default — database tooling is read for long sessions, and a dark
+ * interface reduces visual fatigue.
+ */
+@layer base {
+  :root,
+  .light {
+    /* Light theme — predominantly cool-neutral surfaces; jet-black for text,
+       teal for accents. Pale-sky shows up as subtle hover/active tints. */
+    --background:           210 30% 99%;
+    --surface:              210 30% 96%;
+    --surface-raised:         0  0% 100%;
+    --surface-sunken:       210 30% 94%;
 
-@custom-variant dark (&:is(.dark *));
+    --foreground:           196 93% 10%;     /* near jet-black */
+    --muted:                210 30% 95%;
+    --muted-foreground:     196 20% 40%;
+    --secondary:            210 30% 92%;
+    --secondary-foreground: 196 70% 14%;
+    --accent:               210 50% 92%;
+    --accent-foreground:    196 70% 14%;
+    --popover:                0  0% 100%;
+    --popover-foreground:   196 93% 10%;
+    --card:                   0  0% 100%;
+    --card-foreground:      196 93% 10%;
 
-@theme {
-  --font-roboto: Roboto, "sans-serif";
-}
+    /* Buttons follow ShadCN's high-contrast convention. */
+    --primary:              196 93% 12%;          /* jet-black */
+    --primary-foreground:   210 78% 96%;
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
+    --border:               210 30% 88%;
+    --input:                210 30% 84%;
+    --ring:                 190 64% 50%;          /* focus = brighter teal */
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+    /* Brand accent. */
+    --brand:                190 64% 34%;          /* teal */
+    --brand-foreground:     210 78% 96%;
+    --brand-subtle:         190 60% 92%;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+    /* Semantic. */
+    --destructive:            0 75% 50%;
+    --destructive-foreground: 0  0% 99%;
+    --success:              160 65% 35%;
+    --success-foreground:     0  0% 99%;
+    --warning:               36 92% 50%;
+    --warning-foreground:   196 93% 10%;
+
+    /* Radius scale — tighter than ShadCN defaults so dense UIs read flatter. */
+    --radius-sm:            0.25rem;             /* chips, table cells */
+    --radius:               0.4rem;              /* default — buttons, inputs */
+    --radius-lg:            0.625rem;            /* dialogs, panels */
+
+    --shadow-sm: 0 1px 2px 0 hsl(196 50% 8% / 0.04);
+    --shadow:    0 1px 3px 0 hsl(196 50% 8% / 0.06), 0 1px 2px -1px hsl(196 50% 8% / 0.04);
+    --shadow-lg: 0 10px 25px -5px hsl(196 50% 8% / 0.10), 0 4px 10px -3px hsl(196 50% 8% / 0.06);
+  }
+
+  /* Dark theme — anchored at jet-black; pale-sky carries text. */
+  .dark {
+    --background:           196 70% 6%;          /* deeper than jet-black */
+    --surface:              196 60% 9%;          /* sidebars */
+    --surface-raised:       196 50% 12%;         /* cards, popovers */
+    --surface-sunken:       196 80% 4%;          /* canvas behind cards */
+
+    --foreground:           210 78% 92%;         /* pale-sky-ish */
+    --muted:                196 40% 14%;
+    --muted-foreground:     196 15% 60%;
+    --secondary:            196 35% 16%;
+    --secondary-foreground: 210 78% 92%;
+    --accent:               196 50% 18%;
+    --accent-foreground:    210 78% 96%;
+    --popover:              196 50% 11%;
+    --popover-foreground:   210 78% 92%;
+    --card:                 196 50% 11%;
+    --card-foreground:      210 78% 92%;
+
+    --primary:              210 78% 92%;         /* pale-sky for inverted buttons */
+    --primary-foreground:   196 93% 10%;
+
+    --border:               196 35% 20%;
+    --input:                196 35% 22%;
+    --ring:                 190 70% 50%;
+
+    --brand:                190 64% 44%;         /* teal lifted slightly for dark */
+    --brand-foreground:     196 93% 10%;
+    --brand-subtle:         190 50% 18%;
+
+    --destructive:            0 65% 50%;
+    --destructive-foreground: 0  0% 99%;
+    --success:              160 60% 48%;
+    --success-foreground:   196 93% 8%;
+    --warning:               40 92% 55%;
+    --warning-foreground:   196 93% 8%;
+
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.35);
+    --shadow:    0 1px 3px 0 hsl(0 0% 0% / 0.45), 0 1px 2px -1px hsl(0 0% 0% / 0.30);
+    --shadow-lg: 0 10px 25px -5px hsl(0 0% 0% / 0.55), 0 4px 10px -3px hsl(0 0% 0% / 0.40);
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+  html,
   body {
     @apply bg-background text-foreground;
+  }
+  html {
+    font-feature-settings:
+      'cv02' 1, /* Inter — alt 1 */
+      'cv03' 1,
+      'cv04' 1,
+      'cv11' 1, /* single-storey a */
+      'ss01' 1; /* JetBrains Mono — alt zero */
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  body {
+    /* Use the sunken canvas behind cards; surfaces sit slightly above. */
+    background-color: hsl(var(--surface-sunken));
+  }
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: theme('fontFamily.mono');
+    font-feature-settings: 'ss01' 1, 'zero' 1, 'calt' 1;
+  }
+  /* Native focus-visible is invisible against custom colors — replace it. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* Selection looks better tinted with the brand. */
+  ::selection {
+    background-color: hsl(var(--brand) / 0.35);
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  .shadow-soft {
+    box-shadow: var(--shadow-sm);
+  }
+  .shadow-elev {
+    box-shadow: var(--shadow);
+  }
+  .shadow-pop {
+    box-shadow: var(--shadow-lg);
+  }
+  /* Thin scrollbars to match the dense IDE feel. */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+  /* Vertical indentation guide used by tree views — IDE-style. */
+  .tree-guide {
+    background-image: linear-gradient(hsl(var(--border)) 0 0);
+    background-size: 1px 100%;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+  }
+  /* Surface aliases for cleaner JSX. */
+  .surface {
+    background-color: hsl(var(--surface));
+  }
+  .surface-raised {
+    background-color: hsl(var(--surface-raised));
+  }
+  .surface-sunken {
+    background-color: hsl(var(--surface-sunken));
   }
 }
