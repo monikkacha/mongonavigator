@@ -1,43 +1,56 @@
-FROM node:20 AS react-build
+# syntax=docker/dockerfile:1.7
+#
+# Single-image mongonavigator build. Three stages:
+#   1. frontend-build → Vite/React production bundle.
+#   2. backend-build  → tsc → dist/.
+#   3. runtime        → slim Node image with prod deps, the compiled backend,
+#                       and the built frontend served by Express.
+#
+# The backend reads STATIC_DIR at startup; when it's set it serves the
+# frontend itself with an SPA fallback and skips CORS. See backend/src/index.ts.
 
+# ────────────────────────────────────────────────────────────────
+# 1. Frontend build
+# ────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS frontend-build
 WORKDIR /app
-
-COPY frontend/package.json frontend/package-lock.json /app
-RUN npm install
-
-COPY frontend/ /app/
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
 RUN npm run build
+# → /app/dist (static assets + index.html)
 
-FROM openjdk:17-jdk-slim AS backend-build
-RUN apt-get update && apt-get install -y maven
+# ────────────────────────────────────────────────────────────────
+# 2. Backend build
+# ────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS backend-build
+WORKDIR /app
+COPY backend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY backend/ ./
+RUN npm run build
+# → /app/dist (compiled JS)
 
+# ────────────────────────────────────────────────────────────────
+# 3. Runtime
+# ────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS runtime
 WORKDIR /app
 
-COPY backend/pom.xml /app/
-RUN mvn dependency:go-offline
+ENV NODE_ENV=production \
+    PORT=4000 \
+    STATIC_DIR=/app/static
 
-COPY backend/src /app/src
-RUN mvn clean package -DskipTests
+# Install production dependencies only.
+COPY backend/package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund \
+ && npm cache clean --force
 
-FROM openjdk:17-jdk-slim 
+# Compiled backend + built frontend.
+COPY --from=backend-build  /app/dist   ./dist
+COPY --from=frontend-build /app/dist   ./static
 
-# Install nginx
-RUN apt-get update && apt-get install -y nginx
+EXPOSE 4000
+USER node
 
-# Clean Nginx's default content
-RUN rm -rf /usr/share/nginx/html/*
-
-# Copy the React build output into Nginx's serving directory
-COPY --from=react-build /app/dist /var/www/html
-
-# Print the contents of the /usr/share/nginx/html directory to verify
-RUN echo "Contents of /usr/share/nginx/html:" && ls -alh /usr/share/nginx/html
-
-# Copy the Java application jar to the /app directory
-COPY --from=backend-build /app/target/mongodb-0.0.1-SNAPSHOT.jar /app/mongodb-0.0.1-SNAPSHOT.jar
-
-EXPOSE 80
-EXPOSE 8080
-
-# Start nginx and the Java app in parallel
-CMD ["sh", "-c", "nginx -g 'daemon off;' & java -jar /app/mongodb-0.0.1-SNAPSHOT.jar"]
+CMD ["node", "dist/index.js"]
