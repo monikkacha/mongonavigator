@@ -60,7 +60,6 @@ MongoNavigator currently includes:
 - Diff-based update confirmation
 - Safe delete confirmations
 - Dark modern UI
-- Docker-based deployment
 
 And more.
 
@@ -107,7 +106,7 @@ The easiest way to run it is through Docker.
 
 ```bash
 # Check latest version
-docker run -d -p 4000:4000 monikkacha/mongonavigator:1.0.0
+docker run -d -p 4000:4000 monikkacha/mongonavigator:latest
 ```
 
 Open:
