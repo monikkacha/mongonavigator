@@ -1,0 +1,3 @@
+# Mongo dumps land here; mounted into the container at /backups.
+# Run a dump:  docker exec mongolens-mongo mongodump --out /backups/$(date +%F)
+# Run a restore:  docker exec mongolens-mongo mongorestore /backups/<dir>

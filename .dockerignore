@@ -1,0 +1,29 @@
+# Keep the build context small — anything below is uploaded to the daemon and
+# re-copied at every cache miss otherwise.
+
+# Dependencies — re-installed inside each stage from package*.json.
+node_modules
+**/node_modules
+
+# Build outputs from local `npm run build` / `npm run dev`.
+dist
+**/dist
+
+# Local state we never want in the image.
+.git
+.gitignore
+mongo-backups/*
+*.log
+.env
+.env*
+.tsbuildinfo
+**/*.tsbuildinfo
+
+# Editor / OS noise.
+.vscode
+.idea
+.DS_Store
+
+# Docs and dev-only files (small but unnecessary in the runtime image).
+docs
+*.md

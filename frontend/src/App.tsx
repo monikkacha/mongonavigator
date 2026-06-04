@@ -1,18 +1,22 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Databases from "./pages/Databases";
-import HomePage from "./pages/Home";
-import ConnectionsDashboard from "./pages/ConnectionsDashboard";
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { AboutPage } from './routes/AboutPage';
+import { ConnectionsPage } from './routes/ConnectionsPage';
+import { ExplorerPage } from './routes/ExplorerPage';
+import { HelpPage } from './routes/HelpPage';
+import { RelationsPage } from './routes/RelationsPage';
 
-const App = () => {
+export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/" element={<Databases />} />
-        <Route path="/connections" element={<ConnectionsDashboard />} />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path="/" element={<ConnectionsPage />} />
+      {/* Relation graph for a specific (db, coll) — must be declared before the
+          splat below so react-router picks it for /explorer/:host/:db/:coll/graph. */}
+      <Route path="/explorer/:host/:db/:coll/graph" element={<RelationsPage />} />
+      {/* Host-based shareable URL — credentials never appear in the path. */}
+      <Route path="/explorer/:host/*" element={<ExplorerPage />} />
+      <Route path="/help" element={<HelpPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
-};
-
-export default App;
+}
