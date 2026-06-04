@@ -20,7 +20,7 @@ For PostgreSQL, we have pgAdmin.
 
 For MongoDB, there is MongoDB Compass, which is a great tool, but it is primarily a desktop application.
 
-I wanted a modern web-based MongoDB management experience that I could run anywhere, self-host easily, access through a browser, and customize to fit my own workflow.
+I wanted a modern web-based MongoDB management experience that I could run anywhere, self-host easily, access through a browser, and customize to fit my own workflow espeically with Docker.
 
 After spending time looking for something that felt right, I couldn't find exactly what I wanted.
 
@@ -46,21 +46,21 @@ Choice is always a good thing.
 
 MongoNavigator currently includes:
 
-* MongoDB connection management
-* Database explorer
-* Collection explorer
-* Document view
-* Table view
-* CRUD operations
-* Query execution
-* Aggregation support
-* Saved connections
-* Collection insights
-* Relationship Graph
-* Diff-based update confirmation
-* Safe delete confirmations
-* Dark modern UI
-* Docker-based deployment
+- MongoDB connection management
+- Database explorer
+- Collection explorer
+- Document view
+- Table view
+- CRUD operations
+- Query execution
+- Aggregation support
+- Saved connections
+- Collection insights
+- Relationship Graph
+- Diff-based update confirmation
+- Safe delete confirmations
+- Dark modern UI
+- Docker-based deployment
 
 And more.
 
@@ -78,12 +78,12 @@ That does **not** mean code was blindly generated and merged.
 
 A significant amount of time was spent:
 
-* fixing bugs
-* testing features
-* redesigning UI
-* reviewing outputs
-* improving workflows
-* connecting everything together
+- fixing bugs
+- testing features
+- redesigning UI
+- reviewing outputs
+- improving workflows
+- connecting everything together
 
 That said, I built this project in my spare time.
 
@@ -118,10 +118,21 @@ http://localhost:4000
 
 ---
 
+## How to add MongoDB URI ?
+
+### Option 1 : Remote hosted MongoDB
+
+You simply paste your connection URI with valid username:password, check the connection and that should be working fine . If it doesn't connect, make sure that your IP is whitelisted on Mongodb Atlas or Cloud Provider .
+
+### Option 2 : Locally Hosted or Running from Docker
+
+In both above cases `mongodb://host.docker.internal:27017` should work fine . `localhost:27017` won't work .
+
+![Connection](media/connection.png)
+
 ## Relationship Graph
 
 ![GraphView](media/graph_view.gif)
-
 
 One of MongoNavigator's most unique features.
 
@@ -139,11 +150,11 @@ Contributions are welcome.
 
 You can help by:
 
-* Reporting bugs
-* Suggesting features
-* Improving documentation
-* Opening pull requests
-* Sharing ideas
+- Reporting bugs
+- Suggesting features
+- Improving documentation
+- Opening pull requests
+- Sharing ideas
 
 Please keep pull requests focused and easy to review.
 
