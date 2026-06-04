@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Compass, Link as LinkIcon, Lock, LogOut, Search } from 'lucide-react';
+import { Check, Compass, HelpCircle, Link as LinkIcon, Lock, LogOut, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DensityToggle } from './DensityToggle';
 import { ThemeToggle } from './ThemeToggle';
 import { toast } from '@/stores/toast';
+import { useEasterEgg } from '@/stores/easterEgg';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -28,6 +28,8 @@ export function Topbar({
   sharePath,
 }: Props) {
   const [copied, setCopied] = useState(false);
+  const clickLogo = useEasterEgg((s) => s.clickLogo);
+  const goldenCompass = useEasterEgg((s) => s.goldenCompassActive);
 
   async function copyShareLink() {
     if (!sharePath) return;
@@ -47,9 +49,17 @@ export function Topbar({
       <div className="flex items-center gap-2.5">
         <Link
           to="/"
+          onClick={clickLogo}
           className="flex items-center gap-1.5 text-sm font-semibold tracking-tight transition-opacity hover:opacity-80"
         >
-          <Compass className="h-4 w-4 text-brand" />
+          <Compass
+            className={cn(
+              'h-4 w-4 transition-colors',
+              goldenCompass
+                ? 'text-amber-400 drop-shadow-[0_0_3px_rgba(251,191,36,0.6)]'
+                : 'text-brand',
+            )}
+          />
           <span>MongoNavigator</span>
         </Link>
         <span className="text-muted-foreground/60">/</span>
@@ -97,7 +107,11 @@ export function Topbar({
             {copied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
           </Button>
         )}
-        <DensityToggle />
+        <Button asChild variant="ghost" size="sm" title="Help">
+          <Link to="/help" aria-label="Help">
+            <HelpCircle className="h-4 w-4" /> Help
+          </Link>
+        </Button>
         <ThemeToggle />
         <div className="mx-1 h-5 w-px bg-border" />
         <Button variant="ghost" size="sm" onClick={onDisconnect}>

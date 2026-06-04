@@ -4,9 +4,15 @@ import type { editor as MonacoEditor } from 'monaco-editor';
 import { ArrowRight, Play, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BsonValue } from './BsonValue';
+import { DocumentList } from './DocumentList';
 import { api, ApiError } from '@/lib/api';
 import { useExplorerStore, type TabState } from '@/stores/explorerStore';
 import { useTheme } from '@/stores/themeStore';
+import {
+  AGGREGATE_EDITOR_MAX,
+  AGGREGATE_EDITOR_MIN,
+  useUiLayout,
+} from '@/stores/uiLayout';
 import { EJSON } from 'bson';
 import { cn } from '@/lib/utils';
 
@@ -42,6 +48,30 @@ export function AggregateView({ localId, backendId, tab, onObjectIdSearch }: Pro
   const [stagesLoading, setStagesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+
+  const editorHeight = useUiLayout((s) => s.aggregateEditorHeight);
+  const setEditorHeight = useUiLayout((s) => s.setAggregateEditorHeight);
+
+  // Drag-to-resize the pipeline editor. Window listeners attached only while
+  // a drag is in flight; releases on mouseup.
+  function startResize(e: React.MouseEvent) {
+    e.preventDefault();
+    const startY = e.clientY;
+    const startHeight = editorHeight;
+    const onMove = (ev: MouseEvent) => {
+      setEditorHeight(startHeight + (ev.clientY - startY));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    document.body.style.cursor = 'ns-resize';
+    document.body.style.userSelect = 'none';
+  }
 
   // Sync editor with tab when the tab changes underneath us.
   useEffect(() => {
@@ -129,10 +159,10 @@ export function AggregateView({ localId, backendId, tab, onObjectIdSearch }: Pro
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      <div className="flex border-b">
-        <div className="flex-1 border-r" style={{ height: 180 }}>
+      <div className="flex" style={{ height: editorHeight }}>
+        <div className="flex-1 border-r" style={{ height: editorHeight }}>
           <Editor
-            height={180}
+            height={editorHeight}
             defaultLanguage="json"
             value={draft}
             onChange={(v) => setDraft(v ?? '')}
@@ -184,6 +214,21 @@ export function AggregateView({ localId, backendId, tab, onObjectIdSearch }: Pro
           )}
         </div>
       </div>
+      {/* Drag handle — grab and pull down for more pipeline-editor room.
+          Persisted in `mongonavigator.uiLayout.v1`. */}
+      <div
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Resize pipeline editor"
+        aria-valuemin={AGGREGATE_EDITOR_MIN}
+        aria-valuemax={AGGREGATE_EDITOR_MAX}
+        aria-valuenow={editorHeight}
+        onMouseDown={startResize}
+        title="Drag to resize"
+        className="group flex h-1.5 shrink-0 cursor-ns-resize items-center justify-center border-b bg-transparent transition-colors hover:bg-brand/30"
+      >
+        <div className="h-0.5 w-8 rounded-full bg-border transition-colors group-hover:bg-brand" />
+      </div>
 
       {error && (
         <div className="border-b bg-destructive/10 px-3 py-1 text-xs text-destructive">
@@ -205,7 +250,16 @@ export function AggregateView({ localId, backendId, tab, onObjectIdSearch }: Pro
             Pipeline returned no documents.
           </p>
         )}
-        {result && result.documents.length > 0 && (
+        {result && result.documents.length > 0 && tab.viewMode === 'documents' && (
+          <DocumentList
+            documents={result.documents}
+            loading={false}
+            error={null}
+            onOpen={() => { /* aggregate results aren't editable — no-op */ }}
+            onObjectIdClick={onObjectIdSearch}
+          />
+        )}
+        {result && result.documents.length > 0 && tab.viewMode === 'table' && (
           <table className="border-collapse text-sm" style={{ minWidth: '100%' }}>
             <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur">
               <tr>
