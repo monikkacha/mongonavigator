@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { RelationGraph } from '@/components/RelationGraph';
-import { DensityToggle } from '@/components/DensityToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useSavedConnections } from '@/stores/savedConnections';
 import { useActiveConnections } from '@/stores/activeConnections';
@@ -285,7 +284,6 @@ export function RelationsPage() {
           >
             <RefreshCw className={cn('h-4 w-4', graphLoading && 'animate-spin')} />
           </Button>
-          <DensityToggle />
           <ThemeToggle />
         </div>
       </header>

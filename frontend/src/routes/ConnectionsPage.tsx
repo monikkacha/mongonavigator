@@ -21,7 +21,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ConfirmationDialog } from '@/components/ConfirmationDialog';
-import { DensityToggle } from '@/components/DensityToggle';
 import { NewConnectionForm } from '@/components/NewConnectionForm';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useSavedConnections, type SavedConnection } from '@/stores/savedConnections';
@@ -29,12 +28,15 @@ import { useActiveConnections } from '@/stores/activeConnections';
 import { api, ApiError } from '@/lib/api';
 import { hostFromUri } from '@/lib/shareUrl';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { useEasterEgg } from '@/stores/easterEgg';
 import { cn } from '@/lib/utils';
 
 export function ConnectionsPage() {
   useDocumentTitle('Connections');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const clickLogo = useEasterEgg((s) => s.clickLogo);
+  const goldenCompass = useEasterEgg((s) => s.goldenCompassActive);
   const connections = useSavedConnections((s) => s.connections);
   const removeSaved = useSavedConnections((s) => s.remove);
   const setActive = useActiveConnections((s) => s.set);
@@ -115,10 +117,22 @@ export function ConnectionsPage() {
     <div className="surface-sunken min-h-screen">
       <header className="surface sticky top-0 z-30 border-b">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-brand" />
+          <button
+            type="button"
+            onClick={clickLogo}
+            aria-label="MongoNavigator"
+            className="flex items-center gap-2 rounded transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Compass
+              className={cn(
+                'h-5 w-5 transition-colors',
+                goldenCompass
+                  ? 'text-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.6)]'
+                  : 'text-brand',
+              )}
+            />
             <h1 className="text-lg font-semibold tracking-tight">MongoNavigator</h1>
-          </div>
+          </button>
           <div className="flex items-center gap-1">
             <Link
               to="/help"
@@ -128,7 +142,6 @@ export function ConnectionsPage() {
               <HelpCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Help</span>
             </Link>
-            <DensityToggle />
             <ThemeToggle />
             <div className="mx-1 h-5 w-px bg-border" />
             <Button onClick={() => setFormState({ kind: 'new' })}>

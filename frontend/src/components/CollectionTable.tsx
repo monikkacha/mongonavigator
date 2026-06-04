@@ -334,8 +334,7 @@ export function CollectionTable({ localId, backendId, tab, readOnly, onObjectIdS
             <Sigma className="h-3 w-3" /> Aggregate
           </button>
         </div>
-        {tab.mode === 'find' && (
-          <div className="flex rounded-md border bg-muted/40 p-0.5">
+        <div className="flex rounded-md border bg-muted/40 p-0.5">
             <button
               type="button"
               onClick={() => setViewMode(localId, tabId, 'documents')}
@@ -363,7 +362,6 @@ export function CollectionTable({ localId, backendId, tab, readOnly, onObjectIdS
               <Rows3 className="h-3 w-3" /> Table
             </button>
           </div>
-        )}
       </div>
       <div className="flex items-center gap-1">
         <Button

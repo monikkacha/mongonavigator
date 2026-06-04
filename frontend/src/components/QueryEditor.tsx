@@ -19,6 +19,11 @@ import {
   useQueryHistory,
 } from '@/stores/queryHistory';
 import { useTheme } from '@/stores/themeStore';
+import {
+  QUERY_EDITOR_MAX,
+  QUERY_EDITOR_MIN,
+  useUiLayout,
+} from '@/stores/uiLayout';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -32,7 +37,6 @@ interface Props {
   busy?: boolean;
 }
 
-const EDITOR_HEIGHT = 100;
 
 export function QueryEditor({
   localId,
@@ -54,6 +58,31 @@ export function QueryEditor({
 
   const [draft, setDraft] = useState(appliedText);
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
+
+  const editorHeight = useUiLayout((s) => s.queryEditorHeight);
+  const setEditorHeight = useUiLayout((s) => s.setQueryEditorHeight);
+
+  // Drag-to-resize the Monaco area. We attach window listeners only while a
+  // drag is in flight (mousedown → mousemove → mouseup), so the rest of the
+  // app keeps responding normally.
+  function startResize(e: React.MouseEvent) {
+    e.preventDefault();
+    const startY = e.clientY;
+    const startHeight = editorHeight;
+    const onMove = (ev: MouseEvent) => {
+      setEditorHeight(startHeight + (ev.clientY - startY));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    document.body.style.cursor = 'ns-resize';
+    document.body.style.userSelect = 'none';
+  }
 
   // When the applied filter changes from outside (e.g. tab switch / history
   // pick), sync the draft so Monaco shows the active filter.
@@ -105,13 +134,10 @@ export function QueryEditor({
 
   return (
     <div className="border-b">
-      <div className="flex items-stretch">
-        <div
-          className="flex-1 border-r"
-          style={{ height: EDITOR_HEIGHT }}
-        >
+      <div className="flex items-stretch" style={{ height: editorHeight }}>
+        <div className="flex-1 border-r" style={{ height: editorHeight }}>
           <Editor
-            height={EDITOR_HEIGHT}
+            height={editorHeight}
             defaultLanguage="json"
             value={draft}
             onChange={(v) => setDraft(v ?? '')}
@@ -181,6 +207,21 @@ export function QueryEditor({
             />
           </div>
         </div>
+      </div>
+      {/* Drag handle — grab and pull down to give the editor more room for
+          multi-line / nested queries. Persisted in `mongonavigator.uiLayout.v1`. */}
+      <div
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Resize query editor"
+        aria-valuemin={QUERY_EDITOR_MIN}
+        aria-valuemax={QUERY_EDITOR_MAX}
+        aria-valuenow={editorHeight}
+        onMouseDown={startResize}
+        title="Drag to resize"
+        className="group flex h-1.5 cursor-ns-resize items-center justify-center bg-transparent transition-colors hover:bg-brand/30"
+      >
+        <div className="h-0.5 w-8 rounded-full bg-border transition-colors group-hover:bg-brand" />
       </div>
     </div>
   );

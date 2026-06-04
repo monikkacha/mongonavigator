@@ -70,24 +70,80 @@ backend, so the browser only talks to `5173`.
 
 ## The seed script
 
-`backend/scripts/seed.ts` populates three realistic databases against the
-configured `MONGO_URI` (defaults to `mongodb://localhost:27017`):
+`backend/scripts/seed.ts` populates the `onepiece_universe` database
+against the configured `MONGO_URI` (defaults to `mongodb://localhost:27017`).
+Picked One Piece because the universe has dense, real cross-references
+between characters, crews, fruits, arcs, and battles — perfect for
+demonstrating the relationship graph and the multi-collection navigation
+features.
 
-| Database     | Collections                                | Notes                                                                                  |
-|--------------|--------------------------------------------|----------------------------------------------------------------------------------------|
-| `ecommerce`  | `users` (200), `products` (150), `orders` (300) | Demonstrates `Decimal128` prices, `ObjectId` cross-refs, nested addresses/dimensions |
-| `blog`       | `authors` (25), `posts` (80)               | Nested `comments` array, `Long` byte counters                                          |
-| `analytics`  | `events` (2000)                            | **Heterogeneous shape per event type** — exercises the messy-keys table fallback       |
+Collections (~1500 docs total):
 
-The script is idempotent — it drops the three databases at the start of each
-run. Faker is seeded (`faker.seed(42)`) so output is deterministic between
-runs.
+| Collection     | Count   | Demonstrates                                                       |
+|----------------|---------|--------------------------------------------------------------------|
+| `factions`     | 6       | Marines, Revolutionary Army, World Government, Warlords, Yonko, Cipher Pol |
+| `islands`      | 56      | East Blue → Grand Line → New World progression                     |
+| `devil_fruits` | 43      | All major canonical fruits (Paramecia / Logia / Zoan / Mythical)   |
+| `ships`        | 9       | Thousand Sunny, Red Force, Moby Dick, Polar Tang, Oro Jackson, … |
+| `crews`        | 12      | Straw Hat, Red Hair, Whitebeard, Blackbeard, Heart, Kid, Big Mom, Beasts, Donquixote, Roger, Kuja, Buggy |
+| `characters`   | 216     | 56 canonical (Strawhats, Yonko, Marines, Warlords, …) + 160 generated |
+| `arcs`         | 31      | Romance Dawn → Egghead, with `chronologyOrder`                     |
+| `battles`      | 105     | 10 named (Marineford, Onigashima, Luffy vs Crocodile, …) + 95 generated |
+| `bounties`     | 1000    | Bounty progression history per character                            |
+
+**Reference density** (what makes the relationship graph shine):
+- `characters.crewId → crews._id`
+- `characters.devilFruitId → devil_fruits._id`
+- `characters.islandOfOriginId → islands._id`
+- `characters.factionId → factions._id`
+- `crews.captainId → characters._id`
+- `crews.shipId → ships._id`
+- `arcs.mainVillainId → characters._id`
+- `arcs.islandId → islands._id`
+- `bounties.characterId → characters._id`
+- `bounties.arcId → arcs._id`
+- `battles.participants[] → characters._id` (many-to-many)
+- `battles.winnerIds[] / loserIds[] → characters._id`
+- `battles.locationId → islands._id`, `battles.arcId → arcs._id`
+
+The script is **idempotent** — drops `onepiece_universe` at the start of
+each run. Faker is seeded (`faker.seed(42)`) so every ObjectId, name,
+and date is **deterministic** between runs.
 
 ```bash
-cd backend && npm run seed
+cd backend
+npm run seed           # drop + seed
+npm run seed:reset     # drop only (clear demo data)
+
 # override the target:
 MONGO_URI=mongodb://other-host:27017 npm run seed
 ```
+
+### Demo scenarios
+
+These are the queries / interactions the dataset is shaped to enable:
+
+1. **Find all Straw Hat members** — sidebar → `characters` → filter
+   `{"name":{"$regex":"Straw"}}` on the crew name, or `{"crewId":...}`
+   with the Straw Hat crew ID.
+2. **Strongest crews by bounty** — `crews` → table view, sort by
+   `bountyTotal` desc. Notice the `Long` bounty values rendering with the
+   `LONG` BSON badge.
+3. **Devil Fruit users** — `devil_fruits` → filter
+   `{"currentUserId":{"$ne":null}}`, click any user ObjectId to jump to
+   the character.
+4. **Explore the relationship graph** — open Luffy in the drawer → click
+   Relations → see his crew, fruit, island, plus inbound bounty / battle
+   references. Try depth 2 to see two hops away.
+5. **Arc history** — `arcs` → table view, sort by `chronologyOrder`,
+   click any `mainVillainId` chip.
+6. **Bounty progression** — `bounties` → filter
+   `{"characterId":<luffy-id>}`, sort by `updatedAt`, see Luffy's
+   bounty climb from 30M → 3B.
+7. **Island connections** — pick `dressrosa` → see all characters from
+   there, all arcs that took place there, all battles fought there.
+8. **Battle participants** — `battles` → filter
+   `{"name":{"$regex":"Marineford"}}` → click any participant ObjectId.
 
 ## Mongo lifecycle
 

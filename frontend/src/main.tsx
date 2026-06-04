@@ -14,6 +14,7 @@ import App from './App';
 import { ThemeProvider } from './components/ThemeProvider';
 import { DensityProvider } from './components/DensityProvider';
 import { Toaster } from './components/Toaster';
+import { NamiPanel } from './components/NamiPanel';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
           <BrowserRouter>
             <App />
             <Toaster />
+            <NamiPanel />
           </BrowserRouter>
         </DensityProvider>
       </ThemeProvider>
